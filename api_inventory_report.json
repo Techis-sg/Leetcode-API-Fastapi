@@ -1,0 +1,1934 @@
+{
+  "timestamp": "2026-01-22T19:02:01.931851",
+  "api_version": "2.0.0",
+  "statistics": {
+    "total_endpoints": 48,
+    "rest_endpoints": 47,
+    "graphql_endpoints": 1,
+    "deprecated_endpoints": 9,
+    "undocumented_endpoints": 5,
+    "endpoints_with_documentation_issues": 41,
+    "endpoints_with_security_issues": 3
+  },
+  "endpoints": {
+    "GET /": {
+      "path": "/",
+      "method": "GET",
+      "name": "root",
+      "tags": [
+        "Health"
+      ],
+      "summary": "API Root Information",
+      "description": "Get basic API information and available endpoints",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "API information retrieved successfully",
+          "content": {
+            "application/json": {
+              "example": {
+                "success": true,
+                "message": "API is running successfully",
+                "data": {
+                  "message": "LeetCode FastAPI is running",
+                  "version": "2.0.0",
+                  "title": "LeetCode API",
+                  "graphql_enabled": true,
+                  "endpoints": {
+                    "docs": "/docs",
+                    "redoc": "/redoc",
+                    "graphql": "/graphql",
+                    "health": "/health"
+                  }
+                },
+                "timestamp": "2024-01-22T10:30:00Z"
+              }
+            }
+          }
+        }
+      },
+      "endpoint_type": "REST",
+      "function": "<function root at 0x000001CC586B1A80>",
+      "module": "app.main"
+    },
+    "GET /health": {
+      "path": "/health",
+      "method": "GET",
+      "name": "health_check",
+      "tags": [
+        "Health"
+      ],
+      "summary": "Health Check",
+      "description": "Detailed health check endpoint for monitoring and load balancers",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "Service is healthy",
+          "content": {
+            "application/json": {
+              "example": {
+                "success": true,
+                "message": "Service is healthy",
+                "data": {
+                  "status": "healthy",
+                  "service": "leetcode-fastapi",
+                  "version": "2.0.0",
+                  "timestamp": "2024-01-22T10:30:00Z",
+                  "features": {
+                    "caching": true,
+                    "rate_limiting": true,
+                    "graphql": true
+                  }
+                },
+                "timestamp": "2024-01-22T10:30:00Z"
+              }
+            }
+          }
+        }
+      },
+      "endpoint_type": "REST",
+      "function": "<function health_check at 0x000001CC586B1E40>",
+      "module": "app.main"
+    },
+    "GET /health/cache": {
+      "path": "/health/cache",
+      "method": "GET",
+      "name": "cache_stats",
+      "tags": [
+        "Health"
+      ],
+      "summary": "Cache Statistics",
+      "description": "Get cache performance statistics and metrics",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function cache_stats at 0x000001CC586B19E0>",
+      "module": "app.main"
+    },
+    "GET /health/rate-limits": {
+      "path": "/health/rate-limits",
+      "method": "GET",
+      "name": "rate_limit_stats",
+      "tags": [
+        "Health"
+      ],
+      "summary": "Rate Limit Statistics",
+      "description": "Get rate limiting statistics and metrics",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function rate_limit_stats at 0x000001CC586B2340>",
+      "module": "app.main"
+    },
+    "GET /contests": {
+      "path": "/contests",
+      "method": "GET",
+      "name": "get_all_contests",
+      "tags": [
+        "Contests",
+        "Contests"
+      ],
+      "summary": null,
+      "description": "Get all available contests from LeetCode.\n\nThis endpoint provides a complete list of all contests including\npast, current, and upcoming contests.\n\nArgs:\n    service: Injected ContestService instance\n    \nReturns:\n    JSON response with all contests data\n    \nRaises:\n    503: If LeetCode API is unavailable\n    500: If an internal error occurs",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_all_contests at 0x000001CC58683B00>",
+      "module": "app.api.routes.contest_routes"
+    },
+    "GET /contests/upcoming": {
+      "path": "/contests/upcoming",
+      "method": "GET",
+      "name": "get_upcoming_contests",
+      "tags": [
+        "Contests",
+        "Contests"
+      ],
+      "summary": null,
+      "description": "Get upcoming contests that haven't started yet.\n\nThis endpoint provides a list of contests that are scheduled\nto start in the future.\n\nArgs:\n    limit: Optional limit on number of contests to return\n    service: Injected ContestService instance\n    \nReturns:\n    JSON response with upcoming contests data\n    \nRaises:\n    400: If limit parameter is invalid\n    503: If LeetCode API is unavailable\n    500: If an internal error occurs",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "limit",
+          "type": "query",
+          "required": false,
+          "annotation": "typing.Optional[int]"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_upcoming_contests at 0x000001CC58683D80>",
+      "module": "app.api.routes.contest_routes"
+    },
+    "GET /contests/past": {
+      "path": "/contests/past",
+      "method": "GET",
+      "name": "get_past_contests",
+      "tags": [
+        "Contests",
+        "Contests"
+      ],
+      "summary": null,
+      "description": "Get past contests that have already finished.\n\nThis endpoint provides a list of contests that have already\ncompleted within the specified time range.\n\nArgs:\n    limit: Optional limit on number of contests to return\n    days_back: Number of days to look back for past contests (default: 30)\n    service: Injected ContestService instance\n    \nReturns:\n    JSON response with past contests data\n    \nRaises:\n    400: If parameters are invalid\n    503: If LeetCode API is unavailable\n    500: If an internal error occurs",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "limit",
+          "type": "query",
+          "required": false,
+          "annotation": "typing.Optional[int]"
+        },
+        {
+          "name": "days_back",
+          "type": "query",
+          "required": false,
+          "annotation": "<class 'int'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_past_contests at 0x000001CC586B0040>",
+      "module": "app.api.routes.contest_routes"
+    },
+    "GET /contests/search": {
+      "path": "/contests/search",
+      "method": "GET",
+      "name": "search_contests",
+      "tags": [
+        "Contests",
+        "Contests"
+      ],
+      "summary": null,
+      "description": "Search contests by title.\n\nThis endpoint provides search functionality for contests\nbased on title matching.\n\nArgs:\n    q: Search query string\n    limit: Optional limit on number of results\n    service: Injected ContestService instance\n    \nReturns:\n    JSON response with search results\n    \nRaises:\n    400: If query is empty or parameters are invalid\n    503: If LeetCode API is unavailable\n    500: If an internal error occurs",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "q",
+          "type": "query",
+          "required": true,
+          "annotation": "<class 'str'>"
+        },
+        {
+          "name": "limit",
+          "type": "query",
+          "required": false,
+          "annotation": "typing.Optional[int]"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function search_contests at 0x000001CC586B02C0>",
+      "module": "app.api.routes.contest_routes"
+    },
+    "GET /contests/statistics": {
+      "path": "/contests/statistics",
+      "method": "GET",
+      "name": "get_contest_statistics",
+      "tags": [
+        "Contests",
+        "Contests"
+      ],
+      "summary": null,
+      "description": "Get general contest statistics.\n\nThis endpoint provides overall statistics about contests\nincluding total counts and breakdowns by type.\n\nArgs:\n    service: Injected ContestService instance\n    \nReturns:\n    JSON response with contest statistics\n    \nRaises:\n    503: If LeetCode API is unavailable\n    500: If an internal error occurs",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_contest_statistics at 0x000001CC586B09A0>",
+      "module": "app.api.routes.contest_routes"
+    },
+    "GET /contests/year/{year}": {
+      "path": "/contests/year/{year}",
+      "method": "GET",
+      "name": "get_contests_by_year",
+      "tags": [
+        "Contests",
+        "Contests"
+      ],
+      "summary": null,
+      "description": "Get contests from a specific year.\n\nThis endpoint provides contests that took place or are scheduled\nto take place in the specified year.\n\nArgs:\n    year: Year to filter contests by\n    service: Injected ContestService instance\n    \nReturns:\n    JSON response with contests from the specified year\n    \nRaises:\n    400: If year is invalid\n    503: If LeetCode API is unavailable\n    500: If an internal error occurs",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "year",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'int'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_contests_by_year at 0x000001CC586B07C0>",
+      "module": "app.api.routes.contest_routes"
+    },
+    "GET /contests/{title_slug}": {
+      "path": "/contests/{title_slug}",
+      "method": "GET",
+      "name": "get_contest_by_slug",
+      "tags": [
+        "Contests",
+        "Contests"
+      ],
+      "summary": null,
+      "description": "Get a specific contest by its title slug.\n\nThis endpoint provides detailed information about a specific\ncontest identified by its title slug.\n\nArgs:\n    title_slug: Contest title slug\n    service: Injected ContestService instance\n    \nReturns:\n    JSON response with contest data\n    \nRaises:\n    400: If title_slug is invalid\n    404: If contest is not found\n    503: If LeetCode API is unavailable\n    500: If an internal error occurs",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "title_slug",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_contest_by_slug at 0x000001CC586B0CC0>",
+      "module": "app.api.routes.contest_routes"
+    },
+    "GET /allContests": {
+      "path": "/allContests",
+      "method": "GET",
+      "name": "get_all_contests_legacy",
+      "tags": [
+        "Contests",
+        "Contests"
+      ],
+      "summary": null,
+      "description": "Legacy endpoint for all contests (backward compatibility).\n\nThis endpoint maintains compatibility with the old API format.\nRedirects to the new contests endpoint.\n\nArgs:\n    service: Injected ContestService instance\n    \nReturns:\n    JSON response with all contests data",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_all_contests_legacy at 0x000001CC586B0F40>",
+      "module": "app.api.routes.contest_routes"
+    },
+    "GET /upcomingContests": {
+      "path": "/upcomingContests",
+      "method": "GET",
+      "name": "get_upcoming_contests_legacy",
+      "tags": [
+        "Contests",
+        "Contests"
+      ],
+      "summary": null,
+      "description": "Legacy endpoint for upcoming contests (backward compatibility).\n\nThis endpoint maintains compatibility with the old API format.\nRedirects to the new upcoming contests endpoint.\n\nArgs:\n    service: Injected ContestService instance\n    \nReturns:\n    JSON response with upcoming contests data",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_upcoming_contests_legacy at 0x000001CC586B11C0>",
+      "module": "app.api.routes.contest_routes"
+    },
+    "GET /dailyProblem": {
+      "path": "/dailyProblem",
+      "method": "GET",
+      "name": "get_daily_problem",
+      "tags": [
+        "Problems",
+        "Problems"
+      ],
+      "summary": null,
+      "description": "Get the current daily coding challenge problem.\n\nThis endpoint provides the daily problem with complete information\nincluding problem details, hints, and code snippets.\n\nArgs:\n    service: Injected ProblemService instance\n    \nReturns:\n    JSON response with daily problem data\n    \nRaises:\n    503: If LeetCode API is unavailable\n    500: If no daily problem is available",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_daily_problem at 0x000001CC586819E0>",
+      "module": "app.api.routes.problem_routes"
+    },
+    "GET /select": {
+      "path": "/select",
+      "method": "GET",
+      "name": "get_problem_by_slug",
+      "tags": [
+        "Problems",
+        "Problems"
+      ],
+      "summary": null,
+      "description": "Get a specific problem by its title slug.\n\nThis endpoint provides complete problem information including\ncontent, hints, code snippets, and similar questions.\n\nArgs:\n    titleSlug: Problem title slug\n    service: Injected ProblemService instance\n    \nReturns:\n    JSON response with problem data\n    \nRaises:\n    400: If titleSlug is invalid\n    404: If problem is not found\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "titleSlug",
+          "type": "query",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_problem_by_slug at 0x000001CC58681C60>",
+      "module": "app.api.routes.problem_routes"
+    },
+    "GET /problems": {
+      "path": "/problems",
+      "method": "GET",
+      "name": "get_problems_list",
+      "tags": [
+        "Problems",
+        "Problems"
+      ],
+      "summary": null,
+      "description": "Get a list of problems with optional filtering and pagination.\n\nThis endpoint provides a paginated list of problems with support\nfor filtering by category, difficulty, and topic tags.\n\nArgs:\n    categorySlug: Category to filter by (default: \"\")\n    limit: Maximum number of problems to return (default: 50, max: 100)\n    skip: Number of problems to skip for pagination (default: 0)\n    tags: Comma-separated list of topic tags to filter by\n    difficulty: Difficulty level filter\n    service: Injected ProblemService instance\n    \nReturns:\n    JSON response with problems list data\n    \nRaises:\n    400: If parameters are invalid\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "categorySlug",
+          "type": "query",
+          "required": false,
+          "annotation": "<class 'str'>"
+        },
+        {
+          "name": "limit",
+          "type": "query",
+          "required": false,
+          "annotation": "<class 'int'>"
+        },
+        {
+          "name": "skip",
+          "type": "query",
+          "required": false,
+          "annotation": "<class 'int'>"
+        },
+        {
+          "name": "tags",
+          "type": "query",
+          "required": false,
+          "annotation": "typing.Optional[str]"
+        },
+        {
+          "name": "difficulty",
+          "type": "query",
+          "required": false,
+          "annotation": "typing.Optional[str]"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_problems_list at 0x000001CC58681F80>",
+      "module": "app.api.routes.problem_routes"
+    },
+    "GET /problems/difficulty/{difficulty}": {
+      "path": "/problems/difficulty/{difficulty}",
+      "method": "GET",
+      "name": "get_problems_by_difficulty",
+      "tags": [
+        "Problems",
+        "Problems"
+      ],
+      "summary": null,
+      "description": "Get problems filtered by difficulty level.\n\nThis endpoint provides problems filtered by a specific difficulty\nlevel with pagination support.\n\nArgs:\n    difficulty: Difficulty level (Easy, Medium, Hard)\n    limit: Maximum number of problems to return (default: 50)\n    skip: Number of problems to skip for pagination (default: 0)\n    service: Injected ProblemService instance\n    \nReturns:\n    JSON response with filtered problems data\n    \nRaises:\n    400: If difficulty is invalid or parameters are out of range\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "difficulty",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        },
+        {
+          "name": "limit",
+          "type": "query",
+          "required": false,
+          "annotation": "<class 'int'>"
+        },
+        {
+          "name": "skip",
+          "type": "query",
+          "required": false,
+          "annotation": "<class 'int'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_problems_by_difficulty at 0x000001CC586822A0>",
+      "module": "app.api.routes.problem_routes"
+    },
+    "GET /problems/tags": {
+      "path": "/problems/tags",
+      "method": "GET",
+      "name": "get_problems_by_tags",
+      "tags": [
+        "Problems",
+        "Problems"
+      ],
+      "summary": null,
+      "description": "Get problems filtered by topic tags.\n\nThis endpoint provides problems that match the specified topic tags\nwith pagination support.\n\nArgs:\n    tags: Comma-separated list of topic tag slugs\n    limit: Maximum number of problems to return (default: 50)\n    skip: Number of problems to skip for pagination (default: 0)\n    service: Injected ProblemService instance\n    \nReturns:\n    JSON response with filtered problems data\n    \nRaises:\n    400: If tags are invalid or parameters are out of range\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "tags",
+          "type": "query",
+          "required": true,
+          "annotation": "<class 'str'>"
+        },
+        {
+          "name": "limit",
+          "type": "query",
+          "required": false,
+          "annotation": "<class 'int'>"
+        },
+        {
+          "name": "skip",
+          "type": "query",
+          "required": false,
+          "annotation": "<class 'int'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_problems_by_tags at 0x000001CC58682520>",
+      "module": "app.api.routes.problem_routes"
+    },
+    "GET /problems/search": {
+      "path": "/problems/search",
+      "method": "GET",
+      "name": "search_problems",
+      "tags": [
+        "Problems",
+        "Problems"
+      ],
+      "summary": null,
+      "description": "Search problems by title or content.\n\nThis endpoint provides search functionality for problems\nbased on title or content matching.\n\nArgs:\n    q: Search query string\n    limit: Maximum number of problems to return (default: 50)\n    skip: Number of problems to skip for pagination (default: 0)\n    service: Injected ProblemService instance\n    \nReturns:\n    JSON response with search results\n    \nRaises:\n    400: If query is empty or parameters are invalid\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "q",
+          "type": "query",
+          "required": true,
+          "annotation": "<class 'str'>"
+        },
+        {
+          "name": "limit",
+          "type": "query",
+          "required": false,
+          "annotation": "<class 'int'>"
+        },
+        {
+          "name": "skip",
+          "type": "query",
+          "required": false,
+          "annotation": "<class 'int'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function search_problems at 0x000001CC586827A0>",
+      "module": "app.api.routes.problem_routes"
+    },
+    "GET /problems/random": {
+      "path": "/problems/random",
+      "method": "GET",
+      "name": "get_random_problem",
+      "tags": [
+        "Problems",
+        "Problems"
+      ],
+      "summary": null,
+      "description": "Get a random problem with optional filtering.\n\nThis endpoint provides a randomly selected problem, optionally\nfiltered by difficulty and/or topic tags.\n\nArgs:\n    difficulty: Optional difficulty level filter\n    tags: Optional comma-separated list of topic tags\n    service: Injected ProblemService instance\n    \nReturns:\n    JSON response with random problem data\n    \nRaises:\n    400: If filters are invalid\n    404: If no problems match the criteria\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "difficulty",
+          "type": "query",
+          "required": false,
+          "annotation": "typing.Optional[str]"
+        },
+        {
+          "name": "tags",
+          "type": "query",
+          "required": false,
+          "annotation": "typing.Optional[str]"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_random_problem at 0x000001CC58682A20>",
+      "module": "app.api.routes.problem_routes"
+    },
+    "GET /officialSolution": {
+      "path": "/officialSolution",
+      "method": "GET",
+      "name": "get_official_solution",
+      "tags": [
+        "Problems",
+        "Problems"
+      ],
+      "summary": null,
+      "description": "Get the official solution for a specific problem.\n\nThis endpoint provides the official LeetCode solution\nfor a problem if available.\n\nArgs:\n    titleSlug: Problem title slug\n    service: Injected ProblemService instance\n    \nReturns:\n    JSON response with official solution data\n    \nRaises:\n    400: If titleSlug is invalid\n    404: If problem or solution is not found\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "titleSlug",
+          "type": "query",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_official_solution at 0x000001CC58682C00>",
+      "module": "app.api.routes.problem_routes"
+    },
+    "GET /problems/{titleSlug}/stats": {
+      "path": "/problems/{titleSlug}/stats",
+      "method": "GET",
+      "name": "get_problem_stats",
+      "tags": [
+        "Problems",
+        "Problems"
+      ],
+      "summary": null,
+      "description": "Get statistics for a specific problem.\n\nThis endpoint provides detailed statistics for a problem\nincluding likes, dislikes, and other metadata.\n\nArgs:\n    titleSlug: Problem title slug\n    service: Injected ProblemService instance\n    \nReturns:\n    JSON response with problem statistics\n    \nRaises:\n    400: If titleSlug is invalid\n    404: If problem is not found\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "titleSlug",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_problem_stats at 0x000001CC58682E80>",
+      "module": "app.api.routes.problem_routes"
+    },
+    "GET /selectProblem": {
+      "path": "/selectProblem",
+      "method": "GET",
+      "name": "get_problem_by_slug_legacy",
+      "tags": [
+        "Problems",
+        "Problems"
+      ],
+      "summary": null,
+      "description": "Legacy endpoint for selecting a problem (backward compatibility).\n\nThis endpoint maintains compatibility with the old API format.\nRedirects to the new select endpoint.\n\nArgs:\n    titleSlug: Problem title slug\n    service: Injected ProblemService instance\n    \nReturns:\n    JSON response with problem data",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "titleSlug",
+          "type": "query",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_problem_by_slug_legacy at 0x000001CC58683100>",
+      "module": "app.api.routes.problem_routes"
+    },
+    "GET /problemList": {
+      "path": "/problemList",
+      "method": "GET",
+      "name": "get_problems_list_legacy",
+      "tags": [
+        "Problems",
+        "Problems"
+      ],
+      "summary": null,
+      "description": "Legacy endpoint for problems list (backward compatibility).\n\nThis endpoint maintains compatibility with the old API format.\nRedirects to the new problems endpoint.\n\nArgs:\n    categorySlug: Category slug\n    limit: Maximum number of problems to return\n    skip: Number of problems to skip\n    service: Injected ProblemService instance\n    \nReturns:\n    JSON response with problems list data",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "categorySlug",
+          "type": "query",
+          "required": false,
+          "annotation": "<class 'str'>"
+        },
+        {
+          "name": "limit",
+          "type": "query",
+          "required": false,
+          "annotation": "<class 'int'>"
+        },
+        {
+          "name": "skip",
+          "type": "query",
+          "required": false,
+          "annotation": "<class 'int'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_problems_list_legacy at 0x000001CC58683380>",
+      "module": "app.api.routes.problem_routes"
+    },
+    "GET /dailyCodingChallengeV2": {
+      "path": "/dailyCodingChallengeV2",
+      "method": "GET",
+      "name": "get_daily_problem_legacy",
+      "tags": [
+        "Problems",
+        "Problems"
+      ],
+      "summary": null,
+      "description": "Legacy endpoint for daily problem (backward compatibility).\n\nThis endpoint maintains compatibility with the old API format.\nRedirects to the new daily problem endpoint.\n\nArgs:\n    service: Injected ProblemService instance\n    \nReturns:\n    JSON response with daily problem data",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_daily_problem_legacy at 0x000001CC586836A0>",
+      "module": "app.api.routes.problem_routes"
+    },
+    "GET /{username}": {
+      "path": "/{username}",
+      "method": "GET",
+      "name": "get_user_profile",
+      "tags": [
+        "Users",
+        "Users"
+      ],
+      "summary": null,
+      "description": "Get comprehensive user profile data.\n\nThis endpoint provides complete user profile information including\nbadges, statistics, and submission data.\n\nArgs:\n    username: LeetCode username\n    service: Injected UserService instance\n    \nReturns:\n    JSON response with user profile data\n    \nRaises:\n    400: If username is invalid\n    404: If user is not found\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "username",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_user_profile at 0x000001CC58635BC0>",
+      "module": "app.api.routes.user_routes"
+    },
+    "GET /{username}/badges": {
+      "path": "/{username}/badges",
+      "method": "GET",
+      "name": "get_user_badges",
+      "tags": [
+        "Users",
+        "Users"
+      ],
+      "summary": null,
+      "description": "Get user badges information.\n\nThis endpoint provides user's earned badges, active badge,\nand upcoming badges information.\n\nArgs:\n    username: LeetCode username\n    service: Injected UserService instance\n    \nReturns:\n    JSON response with user badges data\n    \nRaises:\n    400: If username is invalid\n    404: If user is not found\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "username",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_user_badges at 0x000001CC58636980>",
+      "module": "app.api.routes.user_routes"
+    },
+    "GET /{username}/solved": {
+      "path": "/{username}/solved",
+      "method": "GET",
+      "name": "get_user_solved_problems",
+      "tags": [
+        "Users",
+        "Users"
+      ],
+      "summary": null,
+      "description": "Get user's solved problems statistics.\n\nThis endpoint provides information about the user's solved problems\nincluding difficulty breakdown and submission statistics.\n\nArgs:\n    username: LeetCode username\n    service: Injected UserService instance\n    \nReturns:\n    JSON response with solved problems data\n    \nRaises:\n    400: If username is invalid\n    404: If user is not found\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "username",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_user_solved_problems at 0x000001CC58636C00>",
+      "module": "app.api.routes.user_routes"
+    },
+    "GET /{username}/contest": {
+      "path": "/{username}/contest",
+      "method": "GET",
+      "name": "get_user_contest_ranking",
+      "tags": [
+        "Users",
+        "Users"
+      ],
+      "summary": null,
+      "description": "Get user's contest ranking information.\n\nThis endpoint provides the user's contest ranking, rating,\nand contest participation statistics.\n\nArgs:\n    username: LeetCode username\n    service: Injected UserService instance\n    \nReturns:\n    JSON response with contest ranking data\n    \nRaises:\n    400: If username is invalid\n    404: If user is not found\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "username",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_user_contest_ranking at 0x000001CC58636E80>",
+      "module": "app.api.routes.user_routes"
+    },
+    "GET /{username}/contest/history": {
+      "path": "/{username}/contest/history",
+      "method": "GET",
+      "name": "get_user_contest_history",
+      "tags": [
+        "Users",
+        "Users"
+      ],
+      "summary": null,
+      "description": "Get user's contest history.\n\nThis endpoint provides detailed contest history including\npast contest performances and rankings.\n\nArgs:\n    username: LeetCode username\n    service: Injected UserService instance\n    \nReturns:\n    JSON response with contest history data\n    \nRaises:\n    400: If username is invalid\n    404: If user is not found\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "username",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_user_contest_history at 0x000001CC58637100>",
+      "module": "app.api.routes.user_routes"
+    },
+    "GET /{username}/submission": {
+      "path": "/{username}/submission",
+      "method": "GET",
+      "name": "get_user_submissions",
+      "tags": [
+        "Users",
+        "Users"
+      ],
+      "summary": null,
+      "description": "Get user's recent submissions.\n\nThis endpoint provides the user's recent submissions with\nconfigurable limit parameter.\n\nArgs:\n    username: LeetCode username\n    limit: Number of submissions to return (default: 20, max: 100)\n    service: Injected UserService instance\n    \nReturns:\n    JSON response with recent submissions data\n    \nRaises:\n    400: If username is invalid or limit is out of range\n    404: If user is not found\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "username",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        },
+        {
+          "name": "limit",
+          "type": "query",
+          "required": false,
+          "annotation": "<class 'int'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_user_submissions at 0x000001CC58637380>",
+      "module": "app.api.routes.user_routes"
+    },
+    "GET /{username}/acSubmission": {
+      "path": "/{username}/acSubmission",
+      "method": "GET",
+      "name": "get_user_ac_submissions",
+      "tags": [
+        "Users",
+        "Users"
+      ],
+      "summary": null,
+      "description": "Get user's recent accepted submissions.\n\nThis endpoint provides the user's recent accepted submissions\nwith configurable limit parameter.\n\nArgs:\n    username: LeetCode username\n    limit: Number of accepted submissions to return (default: 20, max: 100)\n    service: Injected UserService instance\n    \nReturns:\n    JSON response with recent accepted submissions data\n    \nRaises:\n    400: If username is invalid or limit is out of range\n    404: If user is not found\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "username",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        },
+        {
+          "name": "limit",
+          "type": "query",
+          "required": false,
+          "annotation": "<class 'int'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_user_ac_submissions at 0x000001CC58637560>",
+      "module": "app.api.routes.user_routes"
+    },
+    "GET /{username}/calendar": {
+      "path": "/{username}/calendar",
+      "method": "GET",
+      "name": "get_user_calendar",
+      "tags": [
+        "Users",
+        "Users"
+      ],
+      "summary": null,
+      "description": "Get user's submission calendar.\n\nThis endpoint provides the user's submission calendar data\nfor a specific year or current year if not specified.\n\nArgs:\n    username: LeetCode username\n    year: Year for calendar data (optional, defaults to current year)\n    service: Injected UserService instance\n    \nReturns:\n    JSON response with calendar data\n    \nRaises:\n    400: If username is invalid or year is out of range\n    404: If user is not found\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "username",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        },
+        {
+          "name": "year",
+          "type": "query",
+          "required": false,
+          "annotation": "typing.Optional[int]"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_user_calendar at 0x000001CC586379C0>",
+      "module": "app.api.routes.user_routes"
+    },
+    "GET /{username}/skill": {
+      "path": "/{username}/skill",
+      "method": "GET",
+      "name": "get_user_skill_stats",
+      "tags": [
+        "Users",
+        "Users"
+      ],
+      "summary": null,
+      "description": "Get user's skill/topic statistics.\n\nThis endpoint provides the user's performance statistics\nacross different programming topics and skills.\n\nArgs:\n    username: LeetCode username\n    service: Injected UserService instance\n    \nReturns:\n    JSON response with skill statistics data\n    \nRaises:\n    400: If username is invalid\n    404: If user is not found\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "username",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_user_skill_stats at 0x000001CC58637C40>",
+      "module": "app.api.routes.user_routes"
+    },
+    "GET /{username}/profile": {
+      "path": "/{username}/profile",
+      "method": "GET",
+      "name": "get_user_profile_simple",
+      "tags": [
+        "Users",
+        "Users"
+      ],
+      "summary": null,
+      "description": "Get simplified user profile data.\n\nThis endpoint provides basic user profile information\nin a simplified format for lightweight requests.\n\nArgs:\n    username: LeetCode username\n    service: Injected UserService instance\n    \nReturns:\n    JSON response with simplified profile data\n    \nRaises:\n    400: If username is invalid\n    404: If user is not found\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "username",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_user_profile_simple at 0x000001CC58637E20>",
+      "module": "app.api.routes.user_routes"
+    },
+    "GET /{username}/language": {
+      "path": "/{username}/language",
+      "method": "GET",
+      "name": "get_user_language_stats",
+      "tags": [
+        "Users",
+        "Users"
+      ],
+      "summary": null,
+      "description": "Get user's programming language statistics.\n\nThis endpoint provides the user's submission statistics\nbroken down by programming language.\n\nArgs:\n    username: LeetCode username\n    service: Injected UserService instance\n    \nReturns:\n    JSON response with language statistics data\n    \nRaises:\n    400: If username is invalid\n    404: If user is not found\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "username",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_user_language_stats at 0x000001CC58680220>",
+      "module": "app.api.routes.user_routes"
+    },
+    "GET /{username}/progress": {
+      "path": "/{username}/progress",
+      "method": "GET",
+      "name": "get_user_progress",
+      "tags": [
+        "Users",
+        "Users"
+      ],
+      "summary": null,
+      "description": "Get user's question progress statistics.\n\nThis endpoint provides detailed progress information\nincluding solved problems by difficulty and category.\n\nArgs:\n    username: LeetCode username\n    service: Injected UserService instance\n    \nReturns:\n    JSON response with progress data\n    \nRaises:\n    400: If username is invalid\n    404: If user is not found\n    503: If LeetCode API is unavailable",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "username",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_user_progress at 0x000001CC586805E0>",
+      "module": "app.api.routes.user_routes"
+    },
+    "GET /userProfile/{username}": {
+      "path": "/userProfile/{username}",
+      "method": "GET",
+      "name": "get_user_profile_legacy",
+      "tags": [
+        "Users",
+        "Users"
+      ],
+      "summary": null,
+      "description": "Legacy endpoint for user profile (backward compatibility).\n\nThis endpoint maintains compatibility with the old API format.\nRedirects to the new user profile endpoint.\n\nArgs:\n    username: LeetCode username\n    service: Injected UserService instance\n    \nReturns:\n    JSON response with user profile data",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "username",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_user_profile_legacy at 0x000001CC58680900>",
+      "module": "app.api.routes.user_routes"
+    },
+    "GET /skillStats/{username}": {
+      "path": "/skillStats/{username}",
+      "method": "GET",
+      "name": "get_skill_stats_legacy",
+      "tags": [
+        "Users",
+        "Users"
+      ],
+      "summary": null,
+      "description": "Legacy endpoint for skill statistics (backward compatibility).\n\nThis endpoint maintains compatibility with the old API format.\nRedirects to the new skill stats endpoint.\n\nArgs:\n    username: LeetCode username\n    service: Injected UserService instance\n    \nReturns:\n    JSON response with skill statistics data",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "username",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_skill_stats_legacy at 0x000001CC58680C20>",
+      "module": "app.api.routes.user_routes"
+    },
+    "GET /userProfileUserQuestionProgressV2/{username}": {
+      "path": "/userProfileUserQuestionProgressV2/{username}",
+      "method": "GET",
+      "name": "get_user_question_progress_legacy",
+      "tags": [
+        "Users",
+        "Users"
+      ],
+      "summary": null,
+      "description": "Legacy endpoint for user question progress (backward compatibility).\n\nThis endpoint maintains compatibility with the old API format.\nRedirects to the new progress endpoint.\n\nArgs:\n    username: LeetCode username (called userSlug in original)\n    service: Injected UserService instance\n    \nReturns:\n    JSON response with question progress data",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "username",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_user_question_progress_legacy at 0x000001CC58680EA0>",
+      "module": "app.api.routes.user_routes"
+    },
+    "GET /userContestRankingInfo/{username}": {
+      "path": "/userContestRankingInfo/{username}",
+      "method": "GET",
+      "name": "get_user_contest_ranking_legacy",
+      "tags": [
+        "Users",
+        "Users"
+      ],
+      "summary": null,
+      "description": "Legacy endpoint for user contest ranking (backward compatibility).\n\nThis endpoint maintains compatibility with the old API format.\nRedirects to the new contest ranking endpoint.\n\nArgs:\n    username: LeetCode username\n    service: Injected UserService instance\n    \nReturns:\n    JSON response with contest ranking data",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "username",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {},
+      "endpoint_type": "REST",
+      "function": "<function get_user_contest_ranking_legacy at 0x000001CC58681120>",
+      "module": "app.api.routes.user_routes"
+    },
+    "GET /graphql": {
+      "path": "/graphql",
+      "method": "GET",
+      "name": "handle_http_get",
+      "tags": [
+        "GraphQL"
+      ],
+      "summary": null,
+      "description": "",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [],
+      "responses": {
+        "200": {
+          "description": "The GraphiQL integrated development environment."
+        },
+        "404": {
+          "description": "Not found if GraphiQL or query via GET are not enabled."
+        },
+        "200": {
+          "description": "Successful response",
+          "model": "Response"
+        }
+      },
+      "endpoint_type": "REST",
+      "function": "<function GraphQLRouter.__init__.<locals>.handle_http_get at 0x000001CC586EB380>",
+      "module": "strawberry.fastapi.router"
+    },
+    "POST /graphql": {
+      "path": "/graphql",
+      "method": "POST",
+      "name": "graphql_endpoint",
+      "tags": [
+        "GraphQL"
+      ],
+      "summary": "GraphQL endpoint for flexible data querying",
+      "description": "Main GraphQL endpoint supporting all queries and mutations",
+      "deprecated": false,
+      "security_requirements": [
+        "rate_limiting",
+        "input_validation",
+        "error_handling",
+        "response_middleware"
+      ],
+      "parameters": [
+        {
+          "name": "query",
+          "type": "body",
+          "required": true
+        }
+      ],
+      "responses": {
+        "200": {
+          "description": "GraphQL response"
+        }
+      },
+      "endpoint_type": "GraphQL"
+    },
+    "GET /{path:path}": {
+      "path": "/{path:path}",
+      "method": "GET",
+      "name": "catch_all",
+      "tags": [
+        "Fallback"
+      ],
+      "summary": "Undefined Endpoint Handler",
+      "description": "Catch-all route that handles requests to undefined endpoints",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "path",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {
+        "404": {
+          "description": "Endpoint not found",
+          "content": {
+            "application/json": {
+              "example": {
+                "success": false,
+                "message": "Endpoint not found",
+                "error_code": "NOT_FOUND",
+                "details": "Endpoint 'GET /invalid-path' not found",
+                "timestamp": "2024-01-22T10:30:00Z"
+              }
+            }
+          }
+        }
+      },
+      "endpoint_type": "REST",
+      "function": "<function catch_all at 0x000001CC596E8360>",
+      "module": "app.main"
+    },
+    "POST /{path:path}": {
+      "path": "/{path:path}",
+      "method": "POST",
+      "name": "catch_all",
+      "tags": [
+        "Fallback"
+      ],
+      "summary": "Undefined Endpoint Handler",
+      "description": "Catch-all route that handles requests to undefined endpoints",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "path",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {
+        "404": {
+          "description": "Endpoint not found",
+          "content": {
+            "application/json": {
+              "example": {
+                "success": false,
+                "message": "Endpoint not found",
+                "error_code": "NOT_FOUND",
+                "details": "Endpoint 'GET /invalid-path' not found",
+                "timestamp": "2024-01-22T10:30:00Z"
+              }
+            }
+          }
+        }
+      },
+      "endpoint_type": "REST",
+      "function": "<function catch_all at 0x000001CC596E8360>",
+      "module": "app.main"
+    },
+    "PUT /{path:path}": {
+      "path": "/{path:path}",
+      "method": "PUT",
+      "name": "catch_all",
+      "tags": [
+        "Fallback"
+      ],
+      "summary": "Undefined Endpoint Handler",
+      "description": "Catch-all route that handles requests to undefined endpoints",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "path",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {
+        "404": {
+          "description": "Endpoint not found",
+          "content": {
+            "application/json": {
+              "example": {
+                "success": false,
+                "message": "Endpoint not found",
+                "error_code": "NOT_FOUND",
+                "details": "Endpoint 'GET /invalid-path' not found",
+                "timestamp": "2024-01-22T10:30:00Z"
+              }
+            }
+          }
+        }
+      },
+      "endpoint_type": "REST",
+      "function": "<function catch_all at 0x000001CC596E8360>",
+      "module": "app.main"
+    },
+    "DELETE /{path:path}": {
+      "path": "/{path:path}",
+      "method": "DELETE",
+      "name": "catch_all",
+      "tags": [
+        "Fallback"
+      ],
+      "summary": "Undefined Endpoint Handler",
+      "description": "Catch-all route that handles requests to undefined endpoints",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "path",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {
+        "404": {
+          "description": "Endpoint not found",
+          "content": {
+            "application/json": {
+              "example": {
+                "success": false,
+                "message": "Endpoint not found",
+                "error_code": "NOT_FOUND",
+                "details": "Endpoint 'GET /invalid-path' not found",
+                "timestamp": "2024-01-22T10:30:00Z"
+              }
+            }
+          }
+        }
+      },
+      "endpoint_type": "REST",
+      "function": "<function catch_all at 0x000001CC596E8360>",
+      "module": "app.main"
+    },
+    "PATCH /{path:path}": {
+      "path": "/{path:path}",
+      "method": "PATCH",
+      "name": "catch_all",
+      "tags": [
+        "Fallback"
+      ],
+      "summary": "Undefined Endpoint Handler",
+      "description": "Catch-all route that handles requests to undefined endpoints",
+      "deprecated": null,
+      "security_requirements": [
+        "rate_limiting",
+        "cache_security",
+        "input_validation",
+        "response_middleware",
+        "cors_configuration",
+        "error_handling"
+      ],
+      "parameters": [
+        {
+          "name": "path",
+          "type": "path",
+          "required": true,
+          "annotation": "<class 'str'>"
+        }
+      ],
+      "responses": {
+        "404": {
+          "description": "Endpoint not found",
+          "content": {
+            "application/json": {
+              "example": {
+                "success": false,
+                "message": "Endpoint not found",
+                "error_code": "NOT_FOUND",
+                "details": "Endpoint 'GET /invalid-path' not found",
+                "timestamp": "2024-01-22T10:30:00Z"
+              }
+            }
+          }
+        }
+      },
+      "endpoint_type": "REST",
+      "function": "<function catch_all at 0x000001CC596E8360>",
+      "module": "app.main"
+    }
+  },
+  "issues": {
+    "documentation": {
+      "GET /health/cache": [
+        "Missing response documentation"
+      ],
+      "GET /health/rate-limits": [
+        "Missing response documentation"
+      ],
+      "GET /contests": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /contests/upcoming": [
+        "Missing summary",
+        "Parameter 'limit' missing description",
+        "Missing response documentation"
+      ],
+      "GET /contests/past": [
+        "Missing summary",
+        "Parameter 'limit' missing description",
+        "Parameter 'days_back' missing description",
+        "Missing response documentation"
+      ],
+      "GET /contests/search": [
+        "Missing summary",
+        "Parameter 'q' missing description",
+        "Parameter 'limit' missing description",
+        "Missing response documentation"
+      ],
+      "GET /contests/statistics": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /contests/year/{year}": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /contests/{title_slug}": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /allContests": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /upcomingContests": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /dailyProblem": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /select": [
+        "Missing summary",
+        "Parameter 'titleSlug' missing description",
+        "Missing response documentation"
+      ],
+      "GET /problems": [
+        "Missing summary",
+        "Parameter 'categorySlug' missing description",
+        "Parameter 'limit' missing description",
+        "Parameter 'skip' missing description",
+        "Parameter 'tags' missing description",
+        "Parameter 'difficulty' missing description",
+        "Missing response documentation"
+      ],
+      "GET /problems/difficulty/{difficulty}": [
+        "Missing summary",
+        "Parameter 'limit' missing description",
+        "Parameter 'skip' missing description",
+        "Missing response documentation"
+      ],
+      "GET /problems/tags": [
+        "Missing summary",
+        "Parameter 'tags' missing description",
+        "Parameter 'limit' missing description",
+        "Parameter 'skip' missing description",
+        "Missing response documentation"
+      ],
+      "GET /problems/search": [
+        "Missing summary",
+        "Parameter 'q' missing description",
+        "Parameter 'limit' missing description",
+        "Parameter 'skip' missing description",
+        "Missing response documentation"
+      ],
+      "GET /problems/random": [
+        "Missing summary",
+        "Parameter 'difficulty' missing description",
+        "Parameter 'tags' missing description",
+        "Missing response documentation"
+      ],
+      "GET /officialSolution": [
+        "Missing summary",
+        "Parameter 'titleSlug' missing description",
+        "Missing response documentation"
+      ],
+      "GET /problems/{titleSlug}/stats": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /selectProblem": [
+        "Missing summary",
+        "Parameter 'titleSlug' missing description",
+        "Missing response documentation"
+      ],
+      "GET /problemList": [
+        "Missing summary",
+        "Parameter 'categorySlug' missing description",
+        "Parameter 'limit' missing description",
+        "Parameter 'skip' missing description",
+        "Missing response documentation"
+      ],
+      "GET /dailyCodingChallengeV2": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /{username}": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /{username}/badges": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /{username}/solved": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /{username}/contest": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /{username}/contest/history": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /{username}/submission": [
+        "Missing summary",
+        "Parameter 'limit' missing description",
+        "Missing response documentation"
+      ],
+      "GET /{username}/acSubmission": [
+        "Missing summary",
+        "Parameter 'limit' missing description",
+        "Missing response documentation"
+      ],
+      "GET /{username}/calendar": [
+        "Missing summary",
+        "Parameter 'year' missing description",
+        "Missing response documentation"
+      ],
+      "GET /{username}/skill": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /{username}/profile": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /{username}/language": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /{username}/progress": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /userProfile/{username}": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /skillStats/{username}": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /userProfileUserQuestionProgressV2/{username}": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /userContestRankingInfo/{username}": [
+        "Missing summary",
+        "Missing response documentation"
+      ],
+      "GET /graphql": [
+        "Missing summary",
+        "Missing description"
+      ],
+      "POST /graphql": [
+        "Parameter 'query' missing description"
+      ]
+    },
+    "deprecated": [
+      "GET /dailyCodingChallengeV2",
+      "GET /selectProblem",
+      "GET /allContests",
+      "GET /skillStats/{username}",
+      "GET /problemList",
+      "GET /upcomingContests",
+      "GET /userProfile/{username}",
+      "GET /userProfileUserQuestionProgressV2/{username}",
+      "GET /userContestRankingInfo/{username}"
+    ],
+    "undocumented": [
+      "GET /{path:path}",
+      "DELETE /{path:path}",
+      "PUT /{path:path}",
+      "PATCH /{path:path}",
+      "POST /{path:path}"
+    ],
+    "security": {
+      "PUT /{path:path}": [
+        "Sensitive endpoint missing authentication"
+      ],
+      "DELETE /{path:path}": [
+        "Sensitive endpoint missing authentication"
+      ],
+      "PATCH /{path:path}": [
+        "Sensitive endpoint missing authentication"
+      ]
+    }
+  },
+  "recommendations": [
+    "Fix documentation issues for 41 endpoints. Add missing summaries, descriptions, and parameter documentation.",
+    "Review 9 deprecated endpoints. Consider removing or updating legacy endpoints.",
+    "Document 5 undocumented endpoints in OpenAPI schema.",
+    "Address security issues for 3 endpoints. Ensure all endpoints have proper rate limiting, validation, and error handling."
+  ]
+}
