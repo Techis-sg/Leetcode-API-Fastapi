@@ -12,6 +12,11 @@ services:
       - "8000:8000"
     environment:
       - DEBUG=${DEBUG:-false}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - LOG_TO_FILE=${LOG_TO_FILE:-true}
+      - LOG_ROTATION=${LOG_ROTATION:-1 day}
+      - LOG_RETENTION=${LOG_RETENTION:-30 days}
+      - LOG_COMPRESSION=${LOG_COMPRESSION:-zip}
       - ENABLE_CACHING=${ENABLE_CACHING:-true}
       - ENABLE_RATE_LIMITING=${ENABLE_RATE_LIMITING:-true}
       - ENABLE_GRAPHQL=${ENABLE_GRAPHQL:-true}
@@ -24,6 +29,7 @@ services:
       - .env
     volumes:
       - ./app:/app/app:ro
+      - ./logs:/app/logs  # Optional: Mount logs directory for persistence
     restart: unless-stopped
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
@@ -50,6 +56,11 @@ services:
       - "8001:8000"
     environment:
       - DEBUG=true
+      - LOG_LEVEL=DEBUG
+      - LOG_TO_FILE=true
+      - LOG_ROTATION=1 day
+      - LOG_RETENTION=7 days
+      - LOG_COMPRESSION=zip
       - ENABLE_CACHING=false
       - ENABLE_RATE_LIMITING=false
       - ENABLE_GRAPHQL=true
@@ -63,6 +74,7 @@ services:
       - ./tests:/app/tests
       - ./pyproject.toml:/app/pyproject.toml
       - ./scripts:/app/scripts
+      - ./logs:/app/logs  # Mount logs directory for development
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload", "--log-level", "debug"]
     restart: unless-stopped
     profiles:

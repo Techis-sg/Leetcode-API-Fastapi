@@ -5,20 +5,22 @@ This module implements all user-related endpoints with identical functionality
 to the original TypeScript implementation, maintaining backward compatibility.
 """
 
-import logging
 from datetime import datetime
 from typing import Optional
 
-from fastapi import APIRouter, Depends, Query, HTTPException, Path
+from fastapi import APIRouter, Depends, Query, HTTPException, Path, Request
 from pydantic import ValidationError
 
 from app.core.dependencies import get_user_service
+from app.core.logging import logger
 from app.middleware.response_middleware import ResponseMiddleware
-from app.models.exceptions import LeetCodeAPIError
+from app.models.exceptions import (
+    LeetCodeAPIError,
+    UserNotFoundError,
+    NetworkTimeoutError,
+    DataProcessingError
+)
 from app.services.user_service import UserService
-
-# Configure logger
-logger = logging.getLogger(__name__)
 
 # Create router for user endpoints
 router = APIRouter(tags=["Users"])
@@ -26,6 +28,7 @@ router = APIRouter(tags=["Users"])
 
 @router.get("/{username}")
 async def get_user_profile(
+    request: Request,
     username: str = Path(..., description="LeetCode username"),
     service: UserService = Depends(get_user_service)
 ):
@@ -36,6 +39,7 @@ async def get_user_profile(
     badges, statistics, and submission data.
     
     Args:
+        request: The incoming HTTP request
         username: LeetCode username
         service: Injected UserService instance
         
@@ -47,8 +51,10 @@ async def get_user_profile(
         404: If user is not found
         503: If LeetCode API is unavailable
     """
+    request_id = getattr(request.state, "request_id", "unknown")
+    
     try:
-        logger.info(f"Fetching user profile for: {username}")
+        logger.info(f"Fetching user profile for: {username}", request_id=request_id)
         
         user_data = await service.get_user_profile(username)
         
@@ -57,27 +63,32 @@ async def get_user_profile(
             message=f"User profile retrieved successfully for {username}"
         )
         
+    except UserNotFoundError as e:
+        # Add context before re-raising
+        e.context["request_id"] = request_id
+        e.context["endpoint"] = "/user/{username}"
+        raise
+    except (LeetCodeAPIError, NetworkTimeoutError) as e:
+        # Add context before re-raising
+        e.context["request_id"] = request_id
+        e.context["endpoint"] = "/user/{username}"
+        e.context["username"] = username
+        raise
     except ValueError as e:
-        logger.warning(f"Invalid username parameter: {username} - {str(e)}")
-        return ResponseMiddleware.error_response(
-            error_key="MISSING_USERNAME",
-            details=str(e),
-            status_code=400
-        )
-    except LeetCodeAPIError as e:
-        logger.error(f"LeetCode API error for user {username}: {str(e)}")
-        return ResponseMiddleware.error_response(
-            error_key="LEETCODE_API_ERROR",
-            details=str(e),
-            status_code=503
+        # Convert to custom exception with context
+        raise DataProcessingError(
+            message=str(e),
+            data_type="username",
+            operation="validation",
+            context={"request_id": request_id, "username": username}
         )
     except Exception as e:
-        logger.error(f"Unexpected error fetching user profile for {username}: {str(e)}")
-        return ResponseMiddleware.error_response(
-            error_key="INTERNAL_ERROR",
-            details=str(e) if logger.isEnabledFor(logging.DEBUG) else None,
-            status_code=500
+        # Add context to generic exceptions
+        logger.error(
+            f"Unexpected error fetching user profile for {username}: {str(e)}",
+            request_id=request_id
         )
+        raise
 
 
 @router.get("/{username}/badges")

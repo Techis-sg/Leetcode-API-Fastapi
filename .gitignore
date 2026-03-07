@@ -115,8 +115,8 @@ docker-compose.override.yml
 # FastAPI
 fastapi-*.log
 
-# Poetry
-poetry.lock
+# Poetry (commented out during migration period)
+# poetry.lock
 
 # Node.js (if any frontend code)
 node_modules
@@ -127,3 +127,9 @@ bun.lockb
 # Coverage
 coverage/
 .vitest/
+
+# uv
+.uv/
+
+# Logs
+logs/*.log

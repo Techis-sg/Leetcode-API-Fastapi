@@ -2,7 +2,6 @@
 FastAPI application entry point for LeetCode API migration.
 """
 
-import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -10,27 +9,29 @@ from fastapi.middleware.cors import CORSMiddleware
 from strawberry.fastapi import GraphQLRouter
 
 from app.core.settings import settings
+from app.core.logging import setup_logging, get_logger
 from app.core.error_handlers import EXCEPTION_HANDLERS
 from app.core.openapi_config import custom_openapi_schema
 from app.graphql import schema
 from app.middleware.response_middleware import ResponseMiddleware
 from app.middleware.cache_middleware import CacheMiddleware, get_cache_instance
 from app.middleware.rate_limit_middleware import RateLimitMiddleware, get_rate_limit_storage
+from app.middleware.logging_middleware import LoggingMiddleware
 from app.api.routes.user_routes import router as user_router
 from app.api.routes.problem_routes import router as problem_router
 from app.api.routes.contest_routes import router as contest_router
 
 
-# Configure logging
-logging.basicConfig(
-    level=logging.INFO if not settings.DEBUG else logging.DEBUG,
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    handlers=[
-        logging.StreamHandler(),
-    ]
+# Initialize logging with Loguru
+setup_logging(
+    log_level=settings.LOG_LEVEL,
+    log_to_file=settings.LOG_TO_FILE,
+    log_rotation=settings.LOG_ROTATION,
+    log_retention=settings.LOG_RETENTION,
+    log_compression=settings.LOG_COMPRESSION
 )
 
-logger = logging.getLogger(__name__)
+logger = get_logger(__name__)
 
 
 @asynccontextmanager
@@ -197,6 +198,10 @@ if settings.ENABLE_RATE_LIMITING:
 
 # Add response middleware for centralized response handling
 app.add_middleware(ResponseMiddleware)
+
+# Add logging middleware to log all HTTP requests and responses
+app.add_middleware(LoggingMiddleware)
+logger.info("Logging middleware enabled")
 
 # Register comprehensive exception handlers
 for exception_type, handler in EXCEPTION_HANDLERS.items():

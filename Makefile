@@ -8,38 +8,38 @@ help: ## Show this help message
 	@echo 'Targets:'
 	@awk 'BEGIN {FS = ":.*?## "} /^[a-zA-Z_-]+:.*?## / {printf "  %-15s %s\n", $$1, $$2}' $(MAKEFILE_LIST)
 
-install: ## Install dependencies using Poetry
-	poetry install
+install: ## Install dependencies using uv
+	uv sync
 
 dev: ## Run development server with hot reload
-	poetry run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+	uv run uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
 test: ## Run all tests
-	poetry run pytest
+	uv run pytest
 
 test-unit: ## Run unit tests only
-	poetry run pytest tests/unit -v
+	uv run pytest tests/unit -v
 
 test-integration: ## Run integration tests only
-	poetry run pytest tests/integration -v
+	uv run pytest tests/integration -v
 
 test-property: ## Run property-based tests only
-	poetry run pytest tests/property -v
+	uv run pytest tests/property -v
 
 test-cov: ## Run tests with coverage report
-	poetry run pytest --cov=app --cov-report=html --cov-report=term
+	uv run pytest --cov=app --cov-report=html --cov-report=term
 
 lint: ## Run linting tools
-	poetry run flake8 app tests
-	poetry run mypy app
+	uv run flake8 app tests
+	uv run mypy app
 
 format: ## Format code using black and isort
-	poetry run black app tests
-	poetry run isort app tests
+	uv run black app tests
+	uv run isort app tests
 
 format-check: ## Check code formatting
-	poetry run black --check app tests
-	poetry run isort --check-only app tests
+	uv run black --check app tests
+	uv run isort --check-only app tests
 
 clean: ## Clean up cache and temporary files
 	find . -type f -name "*.pyc" -delete
@@ -64,7 +64,7 @@ docker-stop: ## Stop Docker containers
 	docker-compose -f docker-compose.python.yml down
 
 pre-commit-install: ## Install pre-commit hooks
-	poetry run pre-commit install
+	uv run pre-commit install
 
 pre-commit-run: ## Run pre-commit hooks on all files
-	poetry run pre-commit run --all-files
+	uv run pre-commit run --all-files

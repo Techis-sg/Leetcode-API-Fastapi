@@ -2,13 +2,17 @@
 User service for handling user-related business logic and data processing.
 """
 
-import logging
 from typing import Dict, Any, List, Optional
 
 from app.clients.leetcode_client import LeetCodeGraphQLClient
+from app.core.logging import logger
 from app.formatters.user_formatter import UserDataFormatter
 from app.models.user import UserData
-from app.models.exceptions import LeetCodeAPIError
+from app.models.exceptions import (
+    LeetCodeAPIError,
+    UserNotFoundError,
+    DataProcessingError
+)
 from app.queries.user_queries import (
     USER_PROFILE_QUERY,
     GET_USER_PROFILE_QUERY,
@@ -20,8 +24,6 @@ from app.queries.user_queries import (
     USER_PROFILE_CALENDAR_QUERY,
     USER_QUESTION_PROGRESS_QUERY
 )
-
-logger = logging.getLogger(__name__)
 
 
 class UserService:
@@ -54,7 +56,8 @@ class UserService:
             
         Raises:
             LeetCodeAPIError: If the API request fails
-            ValueError: If the username is invalid or user not found
+            UserNotFoundError: If the user is not found
+            DataProcessingError: If data transformation fails
         """
         if not username or not username.strip():
             raise ValueError("Username cannot be empty")
@@ -69,13 +72,26 @@ class UserService:
             
             # Check if user exists
             if not query_result.get("matchedUser"):
-                raise ValueError(f"User '{username}' not found")
+                raise UserNotFoundError(username=username)
             
-            user_data = self.formatter.format_user_data(query_result)
+            # Wrap data transformation in try-catch
+            try:
+                user_data = self.formatter.format_user_data(query_result)
+            except (KeyError, TypeError, AttributeError) as e:
+                raise DataProcessingError(
+                    message=f"Failed to process user profile data: {str(e)}",
+                    data_type="user_profile",
+                    operation="format_user_data",
+                    context={"username": username}
+                )
+            
             logger.info(f"Successfully retrieved profile for user: {username}")
             
             return user_data
             
+        except (UserNotFoundError, DataProcessingError):
+            # Re-raise custom exceptions
+            raise
         except LeetCodeAPIError as e:
             logger.error(f"LeetCode API error for user {username}: {str(e)}")
             raise

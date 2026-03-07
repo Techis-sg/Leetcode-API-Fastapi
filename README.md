@@ -9,23 +9,36 @@ A Python FastAPI implementation of the LeetCode API with GraphQL support using S
 ### Prerequisites
 
 - Python 3.9+
-- Poetry (for dependency management)
+- uv (for dependency management)
 - Docker (optional, for containerized deployment)
 
 ### Installation
 
 1. Clone the repository
-2. Install dependencies:
+
+2. Install uv (if not already installed):
+   ```bash
+   # On macOS and Linux
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   
+   # On Windows
+   powershell -c "irm https://astral.sh/uv/install.ps1 | iex"
+   
+   # Or using pip
+   pip install uv
+   ```
+
+3. Install dependencies:
    ```bash
    make install
    ```
 
-3. Copy environment configuration:
+4. Copy environment configuration:
    ```bash
    cp .env.example .env
    ```
 
-4. Run the development server:
+5. Run the development server:
    ```bash
    make dev
    ```
@@ -36,6 +49,49 @@ The API will be available at:
 - **GraphQL Playground**: http://localhost:8000/graphql
 - **Health Check**: http://localhost:8000/health
 
+## 📦 Dependency Management with uv
+
+This project uses [uv](https://github.com/astral-sh/uv), a fast Python package manager written in Rust. uv is 10-100x faster than traditional tools like pip and Poetry.
+
+### Common Commands
+
+```bash
+# Install all dependencies (including dev dependencies)
+uv sync
+
+# Install only production dependencies
+uv sync --no-dev
+
+# Add a new dependency
+uv add <package-name>
+
+# Add a development dependency
+uv add --dev <package-name>
+
+# Remove a dependency
+uv remove <package-name>
+
+# Update dependencies
+uv lock --upgrade
+
+# Run a command in the virtual environment
+uv run <command>
+
+# List installed packages
+uv pip list
+
+# Show package information
+uv pip show <package-name>
+```
+
+### Why uv?
+
+- **Fast**: 10-100x faster than pip and Poetry for dependency resolution and installation
+- **Modern**: Built with Rust for performance and reliability
+- **Standard**: Uses PEP 621 standard `pyproject.toml` format
+- **Deterministic**: Generates `uv.lock` for reproducible builds
+- **Compatible**: Drop-in replacement for pip, pip-tools, and virtualenv
+
 ## 📚 Documentation
 
 ### Complete Documentation Suite
@@ -43,6 +99,8 @@ The API will be available at:
 - **[API Compatibility Matrix](docs/API_COMPATIBILITY_MATRIX.md)** - Detailed compatibility analysis
 - **[Technical Differences](docs/DIFFERENCES_TYPESCRIPT_PYTHON.md)** - Architecture and implementation comparison
 - **[Complete API Reference](docs/API_DOCUMENTATION.md)** - Full API documentation with examples
+- **[Logging Guide](docs/LOGGING.md)** - Comprehensive logging configuration and usage
+- **[Exception Handling](docs/EXCEPTION_HANDLING.md)** - Error handling patterns and best practices
 
 ### Interactive Documentation
 - **Swagger UI**: `/docs` - Interactive API testing and exploration
@@ -160,6 +218,8 @@ query {
 
 ## 🐳 Docker Deployment
 
+The Docker image uses uv for fast, efficient dependency installation.
+
 ### Quick Start
 ```bash
 # Build and run
@@ -182,7 +242,16 @@ docker run -p 8000:8000 leetcode-api-python
 docker run -p 8000:8000 --env-file .env leetcode-api-python
 ```
 
+### Docker Benefits with uv
+
+- **Faster builds**: uv's speed significantly reduces Docker build times
+- **Smaller images**: No Poetry installation needed, reducing image size
+- **Better caching**: Multi-stage builds with optimized layer caching
+- **Reproducible**: `uv.lock` ensures consistent builds across environments
+
 ## 🧪 Development
+
+All development commands use uv under the hood via the Makefile. You don't need to prefix commands with `uv run` when using make targets.
 
 ### Code Quality
 ```bash
@@ -218,6 +287,51 @@ make pre-commit-install
 # Run pre-commit manually
 make pre-commit-run
 ```
+
+## 🔄 Migration from Poetry to uv
+
+This project has been migrated from Poetry to uv for improved performance and modern tooling.
+
+### For Existing Developers
+
+If you previously used Poetry with this project:
+
+1. **Remove Poetry artifacts** (optional):
+   ```bash
+   rm -rf .venv poetry.lock
+   ```
+
+2. **Install uv** (see installation instructions above)
+
+3. **Install dependencies with uv**:
+   ```bash
+   make install
+   ```
+
+4. **Update your workflow**:
+   - Replace `poetry run <command>` with `uv run <command>` (or use make targets)
+   - Replace `poetry add <package>` with `uv add <package>`
+   - Replace `poetry install` with `uv sync`
+
+### Key Differences
+
+| Operation | Poetry | uv |
+|-----------|--------|-----|
+| Install dependencies | `poetry install` | `uv sync` |
+| Add dependency | `poetry add <pkg>` | `uv add <pkg>` |
+| Add dev dependency | `poetry add --group dev <pkg>` | `uv add --dev <pkg>` |
+| Remove dependency | `poetry remove <pkg>` | `uv remove <pkg>` |
+| Run command | `poetry run <cmd>` | `uv run <cmd>` |
+| Update lockfile | `poetry lock` | `uv lock` |
+| List packages | `poetry show` | `uv pip list` |
+
+### Benefits of uv
+
+- **10-100x faster** dependency resolution and installation
+- **Standard format**: Uses PEP 621 `[project]` section in `pyproject.toml`
+- **Better caching**: Intelligent caching across projects
+- **Smaller footprint**: No separate Poetry installation needed in Docker
+- **Active development**: Modern tooling by Astral (creators of Ruff)
 
 ## ⚙️ Configuration
 

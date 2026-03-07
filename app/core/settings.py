@@ -18,6 +18,25 @@ class Settings(BaseSettings):
     API_VERSION: str = "2.0.0"
     DEBUG: bool = False
 
+    # Logging Configuration
+    LOG_LEVEL: str = "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+    LOG_TO_FILE: bool = True
+    LOG_ROTATION: str = "1 day"  # "1 day", "100 MB", "1 week"
+    LOG_RETENTION: str = "30 days"
+    LOG_COMPRESSION: str = "zip"
+    LOG_DIR: str = "logs"
+
+    # Logging Middleware Configuration
+    LOG_REQUEST_BODY: bool = True
+    LOG_RESPONSE_BODY: bool = False
+    MAX_BODY_LOG_SIZE: int = 1000  # characters
+    LOG_SENSITIVE_HEADERS: bool = False
+    MIDDLEWARE_LOG_LEVEL: str = "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+
+    # Exception Handling Configuration
+    CAPTURE_TRACEBACK: bool = True
+    LOG_EXCEPTION_CONTEXT: bool = True
+
     # Feature Toggles
     ENABLE_CACHING: bool = True
     ENABLE_RATE_LIMITING: bool = True

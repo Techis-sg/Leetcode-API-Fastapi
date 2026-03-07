@@ -3,8 +3,8 @@ Comprehensive error handlers for the FastAPI application.
 Provides centralized exception handling with consistent error responses.
 """
 
-import logging
-from typing import Union
+import traceback
+from typing import Union, Dict, Any
 
 from fastapi import Request, HTTPException
 from fastapi.exceptions import RequestValidationError
@@ -12,8 +12,10 @@ from pydantic import ValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.settings import settings
+from app.core.logging import log_exception
 from app.middleware.response_middleware import ResponseMiddleware
 from app.models.exceptions import (
+    BaseAppException,
     LeetCodeAPIError,
     ValidationError as CustomValidationError,
     RateLimitError,
@@ -22,10 +24,77 @@ from app.models.exceptions import (
     ProblemNotFoundError,
     ContestNotFoundError,
     NetworkTimeoutError,
+    DataProcessingError,
 )
 
-# Configure logger
-logger = logging.getLogger(__name__)
+def _extract_request_context(request: Request) -> Dict[str, Any]:
+    """
+    Extract request context for logging.
+    
+    Args:
+        request: The incoming HTTP request
+        
+    Returns:
+        Dictionary containing request context
+    """
+    context = {
+        "method": request.method,
+        "path": request.url.path,
+        "query_params": dict(request.query_params),
+    }
+    
+    # Add request_id if available
+    if hasattr(request.state, "request_id"):
+        context["request_id"] = request.state.request_id
+    
+    # Add client IP
+    if request.client:
+        context["client_ip"] = request.client.host
+    
+    # Add user agent
+    if "user-agent" in request.headers:
+        context["user_agent"] = request.headers["user-agent"]
+    
+    return context
+
+
+def _log_exception_with_traceback(
+    exc: Exception,
+    request: Request,
+    additional_context: Dict[str, Any] = None
+) -> None:
+    """
+    Log exception with full traceback and context.
+    
+    Args:
+        exc: The exception that was raised
+        request: The incoming HTTP request
+        additional_context: Additional context to include in logs
+    """
+    if not settings.CAPTURE_TRACEBACK:
+        return
+    
+    # Extract request context
+    context = _extract_request_context(request)
+    
+    # Add additional context if provided
+    if additional_context:
+        context.update(additional_context)
+    
+    # Add exception-specific context if it's a BaseAppException
+    if isinstance(exc, BaseAppException):
+        context.update(exc.context)
+    
+    # Capture full traceback
+    tb = traceback.format_exception(type(exc), exc, exc.__traceback__)
+    traceback_str = "".join(tb)
+    
+    # Log exception with full context
+    log_exception(
+        exc=exc,
+        context=context if settings.LOG_EXCEPTION_CONTEXT else None,
+        traceback_str=traceback_str
+    )
 
 
 async def http_exception_handler(
@@ -42,10 +111,8 @@ async def http_exception_handler(
     Returns:
         JSONResponse: Formatted error response
     """
-    logger.warning(
-        f"HTTP exception: {exc.status_code} - {exc.detail} "
-        f"for {request.method} {request.url.path}"
-    )
+    # Log exception with traceback
+    _log_exception_with_traceback(exc, request)
     
     # Map HTTP status codes to error keys
     error_key_mapping = {
@@ -66,9 +133,14 @@ async def http_exception_handler(
     
     error_key = error_key_mapping.get(exc.status_code, "INTERNAL_ERROR")
     
+    # Sanitize error details in production
+    details = str(exc.detail) if exc.detail else None
+    if not settings.DEBUG and exc.status_code >= 500:
+        details = "An internal error occurred"
+    
     return ResponseMiddleware.error_response(
         error_key=error_key,
-        details=str(exc.detail) if exc.detail else None,
+        details=details,
         status_code=exc.status_code
     )
 
@@ -87,10 +159,8 @@ async def validation_exception_handler(
     Returns:
         JSONResponse: Formatted validation error response
     """
-    logger.warning(
-        f"Request validation error for {request.method} {request.url.path}: "
-        f"{exc.errors()}"
-    )
+    # Log exception with traceback
+    _log_exception_with_traceback(exc, request, {"validation_errors": exc.errors()})
     
     return ResponseMiddleware.validation_error_response(
         validation_errors=exc.errors(),
@@ -112,10 +182,8 @@ async def pydantic_validation_exception_handler(
     Returns:
         JSONResponse: Formatted validation error response
     """
-    logger.warning(
-        f"Pydantic validation error for {request.method} {request.url.path}: "
-        f"{exc.errors()}"
-    )
+    # Log exception with traceback
+    _log_exception_with_traceback(exc, request, {"validation_errors": exc.errors()})
     
     return ResponseMiddleware.validation_error_response(
         validation_errors=exc.errors(),
@@ -137,10 +205,8 @@ async def leetcode_api_exception_handler(
     Returns:
         JSONResponse: Formatted error response
     """
-    logger.error(
-        f"LeetCode API error for {request.method} {request.url.path}: "
-        f"{exc.message}"
-    )
+    # Log exception with traceback
+    _log_exception_with_traceback(exc, request)
     
     # Determine appropriate status code
     status_code = exc.status_code or settings.RESPONSE_CODES["SERVICE_UNAVAILABLE"]
@@ -153,9 +219,14 @@ async def leetcode_api_exception_handler(
     else:
         error_key = "LEETCODE_API_ERROR"
     
+    # Sanitize error details in production for 5xx errors
+    details = exc.message
+    if not settings.DEBUG and status_code >= 500:
+        details = settings.ERROR_MESSAGES.get(error_key, "Service error occurred")
+    
     return ResponseMiddleware.error_response(
         error_key=error_key,
-        details=exc.message,
+        details=details,
         status_code=status_code
     )
 
@@ -174,10 +245,8 @@ async def custom_validation_exception_handler(
     Returns:
         JSONResponse: Formatted validation error response
     """
-    logger.warning(
-        f"Custom validation error for {request.method} {request.url.path}: "
-        f"{exc.message}"
-    )
+    # Log exception with traceback
+    _log_exception_with_traceback(exc, request)
     
     details = exc.message
     if exc.field:
@@ -206,11 +275,8 @@ async def rate_limit_exception_handler(
     Returns:
         JSONResponse: Formatted rate limit error response
     """
-    logger.warning(
-        f"Rate limit exceeded for {request.method} {request.url.path} "
-        f"from {request.client.host if request.client else 'unknown'}: "
-        f"{exc.message}"
-    )
+    # Log exception with traceback
+    _log_exception_with_traceback(exc, request)
     
     details = exc.message
     if exc.retry_after:
@@ -239,10 +305,8 @@ async def cache_exception_handler(
     Returns:
         JSONResponse: Formatted cache error response
     """
-    logger.error(
-        f"Cache error for {request.method} {request.url.path}: "
-        f"{exc.message}"
-    )
+    # Log exception with traceback
+    _log_exception_with_traceback(exc, request)
     
     details = exc.message
     if exc.operation:
@@ -250,11 +314,13 @@ async def cache_exception_handler(
     if exc.key:
         details += f" (key: {exc.key})"
     
-    # Cache errors shouldn't fail the request, but we log them
-    # In production, you might want to continue without cache
+    # Sanitize error details in production
+    if not settings.DEBUG:
+        details = "Cache operation failed"
+    
     return ResponseMiddleware.error_response(
         error_key="CACHE_ERROR",
-        details=details if settings.DEBUG else None,
+        details=details,
         status_code=settings.RESPONSE_CODES["SERVER_ERROR"]
     )
 
@@ -273,10 +339,8 @@ async def user_not_found_exception_handler(
     Returns:
         JSONResponse: Formatted user not found error response
     """
-    logger.info(
-        f"User not found for {request.method} {request.url.path}: "
-        f"username '{exc.username}'"
-    )
+    # Log exception with traceback
+    _log_exception_with_traceback(exc, request)
     
     return ResponseMiddleware.error_response(
         error_key="USER_NOT_FOUND",
@@ -299,10 +363,8 @@ async def problem_not_found_exception_handler(
     Returns:
         JSONResponse: Formatted problem not found error response
     """
-    logger.info(
-        f"Problem not found for {request.method} {request.url.path}: "
-        f"identifier '{exc.identifier}'"
-    )
+    # Log exception with traceback
+    _log_exception_with_traceback(exc, request)
     
     return ResponseMiddleware.error_response(
         error_key="PROBLEM_NOT_FOUND",
@@ -325,10 +387,8 @@ async def contest_not_found_exception_handler(
     Returns:
         JSONResponse: Formatted contest not found error response
     """
-    logger.info(
-        f"Contest not found for {request.method} {request.url.path}: "
-        f"identifier '{exc.identifier}'"
-    )
+    # Log exception with traceback
+    _log_exception_with_traceback(exc, request)
     
     return ResponseMiddleware.error_response(
         error_key="CONTEST_NOT_FOUND",
@@ -351,10 +411,8 @@ async def network_timeout_exception_handler(
     Returns:
         JSONResponse: Formatted network timeout error response
     """
-    logger.error(
-        f"Network timeout for {request.method} {request.url.path}: "
-        f"{exc.message}"
-    )
+    # Log exception with traceback
+    _log_exception_with_traceback(exc, request)
     
     details = exc.message
     if exc.timeout_duration:
@@ -364,6 +422,33 @@ async def network_timeout_exception_handler(
         error_key="NETWORK_TIMEOUT",
         details=details,
         status_code=settings.RESPONSE_CODES["GATEWAY_TIMEOUT"]
+    )
+
+
+async def data_processing_exception_handler(
+    request: Request, 
+    exc: DataProcessingError
+) -> ResponseMiddleware:
+    """
+    Handle data processing errors.
+    
+    Args:
+        request: The incoming HTTP request
+        exc: The data processing exception that was raised
+        
+    Returns:
+        JSONResponse: Formatted data processing error response
+    """
+    # Log exception with traceback
+    _log_exception_with_traceback(exc, request)
+    
+    # Sanitize error details in production
+    details = exc.message if settings.DEBUG else "Error processing data"
+    
+    return ResponseMiddleware.error_response(
+        error_key="DATA_PROCESSING_ERROR",
+        details=details,
+        status_code=settings.RESPONSE_CODES["SERVER_ERROR"]
     )
 
 
@@ -381,19 +466,20 @@ async def general_exception_handler(
     Returns:
         JSONResponse: Formatted generic error response
     """
-    logger.error(
-        f"Unhandled exception for {request.method} {request.url.path}: "
-        f"{type(exc).__name__}: {str(exc)}",
-        exc_info=True
-    )
+    # Log exception with traceback
+    _log_exception_with_traceback(exc, request)
     
-    # In production, don't expose internal error details
+    # Determine if this is a client error (4xx) or server error (5xx)
+    # Most unhandled exceptions are server errors
+    status_code = settings.RESPONSE_CODES["SERVER_ERROR"]
+    
+    # Sanitize error details in production
     details = str(exc) if settings.DEBUG else "An unexpected error occurred"
     
     return ResponseMiddleware.error_response(
         error_key="INTERNAL_ERROR",
         details=details,
-        status_code=settings.RESPONSE_CODES["SERVER_ERROR"]
+        status_code=status_code
     )
 
 
@@ -411,5 +497,6 @@ EXCEPTION_HANDLERS = {
     ProblemNotFoundError: problem_not_found_exception_handler,
     ContestNotFoundError: contest_not_found_exception_handler,
     NetworkTimeoutError: network_timeout_exception_handler,
+    DataProcessingError: data_processing_exception_handler,
     Exception: general_exception_handler,
 }
